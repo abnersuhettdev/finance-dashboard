@@ -1,0 +1,16 @@
+export const ERRORS_LABELS = {
+  JWT: 'Token JWT inválido, expirado ou ausente!',
+  JWT_PUBLIC: 'Sua sessão expirou, faça login novamente!',
+  USER_NOT_FOUND: 'Usuário não existente!',
+  BAD_REQUEST: 'Algo deu errado',
+  NOT_FOUND: 'Não encontrado',
+  PLATFORM_NOT_FOUND: 'Não encontrado',
+  USER_EMAIL_REQUIRED: 'Email não informado',
+  USER_ALREADY_EXISTS: 'Usuário já existe!',
+  USER_INVALID_CREDENTIALS: 'Email ou senha incorretos',
+  INVALID_PASSWORD: 'Insira pelo menos 5 caracteres na senha!',
+  INVALID_EVENT: 'Evento Invalido!',
+  INTERNAL_SERVER_ERROR: 'Erro interno do servidor!',
+  VALIDATION_ERROR: 'Campos incorretos!',
+  UNAUTHORIZED: 'Acesso não autorizado!',
+};

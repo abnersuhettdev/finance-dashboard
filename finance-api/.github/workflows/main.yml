@@ -1,0 +1,49 @@
+name: Deploy Fastify API
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # STEP 1 - Checkout
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # STEP 2 - Setup SSH agent com chave secreta
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      # STEP 3 - Testar conexão
+      - name: Test SSH connection
+        run: ssh -p ${{ vars.DEPLOY_PORT }} -o StrictHostKeyChecking=no ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }} "echo ✅ Conectado ao servidor"
+
+      # STEP 4 - Git pull
+      - name: Git pull on server
+        run: ssh -p ${{ vars.DEPLOY_PORT }} -o StrictHostKeyChecking=no ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }} "cd ${{ vars.DEPLOY_PATH }} && git reset --hard && git pull origin main"
+
+      # STEP 5 - Instalar dependências
+      - name: Install dependencies
+        run: ssh -p ${{ vars.DEPLOY_PORT }} -o StrictHostKeyChecking=no ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }} "cd ${{ vars.DEPLOY_PATH }} && npm ci"
+
+      # STEP 6 - Prisma generate
+      - name: Prisma generate
+        run: ssh -p ${{ vars.DEPLOY_PORT }} -o StrictHostKeyChecking=no ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }} "cd ${{ vars.DEPLOY_PATH }} && npx prisma generate"
+
+      # STEP 7 - Prisma migrate deploy
+      - name: Prisma migrate deploy
+        run: ssh -p ${{ vars.DEPLOY_PORT }} -o StrictHostKeyChecking=no ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }} "cd ${{ vars.DEPLOY_PATH }} && npx prisma migrate deploy"
+
+      # STEP 8 - Build da API (se TypeScript)
+      - name: Build API
+        run: ssh -p ${{ vars.DEPLOY_PORT }} -o StrictHostKeyChecking=no ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }} "cd ${{ vars.DEPLOY_PATH }} && npm run build"
+
+      # STEP 9 - Restart no PM2
+      - name: Restart API via PM2
+        run: ssh -p ${{ vars.DEPLOY_PORT }} -o StrictHostKeyChecking=no ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }} "pm2 restart ${{ vars.PM2_ID }}"

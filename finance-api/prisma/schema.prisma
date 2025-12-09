@@ -1,0 +1,260 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id       Int     @id @default(autoincrement())
+  email    String
+  name     String?
+  password String
+
+  createdAt DateTime @default(now()) @db.DateTime(3)
+
+  @@map("users")
+}
+
+model Overview {
+  id               Int    @unique @default(autoincrement())
+  totalCash        Float
+  expenses         Float
+  retainedBalance  Float
+  availableBalance Float
+  expectedBalance  Float?
+  month            Int
+  year             Int
+
+  @@unique([month, year])
+  @@map("overview")
+}
+
+model Statements {
+  id          Int             @id @default(autoincrement())
+  date        DateTime        @db.DateTime(3)
+  value       Float
+  description String
+  bankAccount BankAccountType
+  isDuplicate Boolean         @default(false)
+  createdAt   DateTime        @default(now()) @db.DateTime(3)
+
+  sections   Json?
+  categories Json?
+
+  @@map("statements")
+}
+
+model Sales {
+  id             Int        @unique @default(autoincrement())
+  //VENDA
+  transactionId  String     @unique
+  createdAt      DateTime   @default(now()) @db.DateTime(3)
+  platform       Platform   @relation(fields: [platformId], references: [id])
+  platformId     Int
+  status         StatusType
+  product        String?
+  productsAmount Int?
+
+  //dados do cliente
+  customerName              String?
+  customerDoc               String?
+  customerEmail             String?
+  customerPhone             String?
+  customerCEP               String?
+  customerAddress           String?
+  customerNumber            String?
+  customerAddressComplement String?
+  customerNeighbourhood     String?
+  customerCity              String?
+  customerState             String?
+  customerCountry           String?
+
+  //receita
+  saleValue           Float
+  producerComission   Float
+  coProducerComission Float
+  affiliatedComission Float
+  feesValue           Float
+  netValue            Float
+  returnedValue       Float @default(0)
+
+  //params
+  utm_source   String? @db.Text
+  utm_campaign String? @db.Text
+  utm_term     String? @db.Text
+  utm_content  String? @db.Text
+  src          String? @db.Text
+
+  // SNAPSHOT de retenção na hora da venda:
+  retentionActiveAtSale       Boolean   @default(false)
+  retentionDaysAtSale         Int       @default(0)
+  retentionBusinessDaysAtSale Boolean   @default(false)
+  releaseAt                   DateTime? @db.DateTime(3)
+
+  @@index([retentionActiveAtSale, status, createdAt])
+  @@index([retentionActiveAtSale, status, releaseAt])
+  @@map("sales")
+}
+
+model Category {
+  id        Int               @id @default(autoincrement())
+  name      String
+  type      CategoryType
+  value     Float?
+  createdAt DateTime          @default(now()) @db.DateTime(3)
+  patterns  CategoryPattern[] @relation("CategoryPatterns")
+  sections  Section[]         @relation("SectionsCategories")
+  isNeutral Boolean           @default(false)
+
+  @@map("categories")
+}
+
+model CategoryPattern {
+  id         Int    @id @default(autoincrement())
+  categoryId Int
+  pattern    String
+
+  category Category @relation("CategoryPatterns", fields: [categoryId], references: [id])
+
+  @@map("category_patterns")
+}
+
+model Platform {
+  id               Int       @id @default(autoincrement())
+  key              String
+  label            String
+  retentionActive  Boolean?
+  daysAmount       Int?
+  onlyBusinessDays Boolean?
+  updatedAt        DateTime? @db.DateTime(3)
+
+  Sales Sales[]
+
+  fees Fees[] @relation("PlatformFees")
+
+  @@map("platforms")
+}
+
+model Fees {
+  id    Int     @id @default(autoincrement())
+  name  String
+  type  FeeType
+  value Float
+  offer String
+
+  platforms Platform[] @relation("PlatformFees")
+  createdAt DateTime   @default(now()) @db.DateTime(3)
+
+  @@map("fees")
+}
+
+model Section {
+  id        Int      @id @default(autoincrement())
+  name      String
+  createdAt DateTime @default(now()) @db.DateTime(3)
+
+  categories Category[] @relation("SectionsCategories")
+
+  @@map("sections")
+}
+
+model DRE {
+  id Int @id @default(autoincrement())
+
+  // --- Métricas gerenciais ---
+  managementRoas Float
+
+  // --- Receita detalhada ---
+  totalMonthlyRevenue Float?
+  servicesRevenue     Float?
+  productsRevenue     Float?
+  membershipsRevenue  Float?
+
+  //deductions
+  deductions Float?
+
+  // --- Reembolsos ---
+  totalReimbursements      Float?
+  reimbursementsByPlatform Json? // Ex: [{ id, platformLabel, type, value }]
+
+  // --- Chargebacks ---
+  totalChargebacks      Float?
+  chargebacksByPlatform Json? // Ex: [{ id, platformLabel, type, value }]
+
+  // --- Comissões e afiliados ---
+  totalCommissions      Float?
+  coProducerCommissions Float?
+  affiliatedCommissions Float?
+
+  // --- Gateway fees ---
+  totalGatewayFee       Float?
+  gatewayFeesByPlatform Json? // Ex: [{ id, platformLabel, type, value }]
+
+  // --- comissions / cmv ---
+  comissions Float?
+  cmv        Float?
+
+  // --- RECEITA LÍQUIDA--- 
+  netRevenue Float?
+
+  // --- Custos ---
+  totalCosts      Float?
+  costsByCategory Json?
+
+  // --- Despesas operacionais por categoria ---
+  categoryExpenses   Float?
+  expensesByCategory Json? // Ex: [{ id, name, value }]
+
+  // --- Lucros ---
+  grossProfit       Float?
+  grossProfitMargin Float?
+
+  ebit       Float?
+  ebitMargin Float?
+
+  // --- Receita financeira ---
+  revenueAndFinancialExpense Float?
+  financialRevenue           Float?
+  reversal                   Float?
+  financialExpense           Float?
+
+  // --- Lucro líquido ---
+  netProfit                   Float?
+  netProfitMargin             Float?
+  profitSharing               Float?
+  netProfitAfterSharing       Float?
+  netProfitAfterSharingMargin Float?
+
+  // --- Controle de período ---
+  month     Int
+  year      Int
+  createdAt DateTime @default(now()) @db.DateTime(3)
+
+  @@map("dre")
+}
+
+enum BankAccountType {
+  SIMPLE_ACCOUNT
+  PORTAO3
+}
+
+enum StatusType {
+  PAID
+  REIMBURSED
+  CHARGEBACK
+}
+
+enum FeeType {
+  FIXED
+  PERCENTAGE
+}
+
+enum CategoryType {
+  ALL
+  GREATER_THAN
+  LESS_THAN
+  EQUAL
+}

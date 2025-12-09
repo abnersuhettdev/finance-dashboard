@@ -1,0 +1,53 @@
+{
+  "name": "pureSlim-api",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "dev": "tsx --watch src/main.ts",
+    "build": "tsc --outDir dist",
+    "start": "node dist/src/main.js",
+    "seed": "ts-node prisma/seed",
+    "worker": "tsx src/workers/sales.worker.ts",
+    "jobs": "tsx src/workers/jobs.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "devDependencies": {
+    "@types/bcrypt": "^5.0.2",
+    "@types/csv-parse": "^1.1.12",
+    "@types/geoip-lite": "^1.4.4",
+    "@types/node": "^22.10.2",
+    "prisma": "^6.0.1",
+    "ts-node": "^10.9.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.8.3"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.0.2",
+    "@fastify/cors": "^10.1.0",
+    "@fastify/jwt": "^9.0.2",
+    "@fastify/multipart": "^9.2.1",
+    "@fastify/swagger": "^9.4.0",
+    "@fastify/swagger-ui": "^5.2.0",
+    "@prisma/client": "^6.0.1",
+    "bcrypt": "^5.1.1",
+    "bullmq": "^5.59.0",
+    "csv-parse": "^6.1.0",
+    "date-fns": "^4.1.0",
+    "date-fns-tz": "^3.2.0",
+    "dotenv": "^16.5.0",
+    "exceljs": "^4.4.0",
+    "fast-xml-parser": "^5.2.5",
+    "fastify": "^5.2.0",
+    "fastify-type-provider-zod": "^4.0.2",
+    "geoip-lite": "^1.4.10",
+    "ioredis": "^5.8.0",
+    "node-cache": "^5.1.2",
+    "node-cron": "^4.2.1",
+    "ua-parser-js": "^2.0.3",
+    "xlsx": "^0.18.5",
+    "zod": "^3.24.1"
+  }
+}

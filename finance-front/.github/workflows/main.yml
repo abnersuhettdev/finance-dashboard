@@ -1,0 +1,47 @@
+name: Deploy Next.js Frontend
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # STEP 1 - Checkout
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # STEP 2 - Setup SSH agent com chave secreta
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      # STEP 3 - Setup pnpm
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 9
+
+      # STEP 4 - Testar conexão
+      - name: Test SSH connection
+        run: ssh -p ${{ vars.DEPLOY_PORT }} -o StrictHostKeyChecking=no ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }} "echo ✅ Conectado ao servidor"
+
+      # STEP 5 - Git pull
+      - name: Git pull on server
+        run: ssh -p ${{ vars.DEPLOY_PORT }} -o StrictHostKeyChecking=no ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }} "cd ${{ vars.DEPLOY_PATH }} && git reset --hard && git pull origin main"
+
+      # STEP 6 - Instalar dependências
+      - name: Install dependencies
+        run: ssh -p ${{ vars.DEPLOY_PORT }} -o StrictHostKeyChecking=no ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }} "cd ${{ vars.DEPLOY_PATH }} && npm install"
+
+      # STEP 7 - Buildar app
+      - name: Build Next.js
+        run: ssh -p ${{ vars.DEPLOY_PORT }} -o StrictHostKeyChecking=no ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }} "cd ${{ vars.DEPLOY_PATH }} && npm run build"
+
+      # STEP 8 - Restart no PM2
+      - name: Restart app via PM2
+        run: ssh -p ${{ vars.DEPLOY_PORT }} -o StrictHostKeyChecking=no ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }} "pm2 restart ${{ vars.PM2_ID }}"

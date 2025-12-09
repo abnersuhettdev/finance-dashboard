@@ -1,0 +1,18 @@
+-- AlterTable
+ALTER TABLE `sales` ADD COLUMN `customerAddress` VARCHAR(191) NULL,
+    ADD COLUMN `customerAddressComplement` VARCHAR(191) NULL,
+    ADD COLUMN `customerCEP` VARCHAR(191) NULL,
+    ADD COLUMN `customerCity` VARCHAR(191) NULL,
+    ADD COLUMN `customerCountry` VARCHAR(191) NULL,
+    ADD COLUMN `customerDoc` VARCHAR(191) NULL,
+    ADD COLUMN `customerEmail` VARCHAR(191) NULL,
+    ADD COLUMN `customerName` VARCHAR(191) NULL,
+    ADD COLUMN `customerNeighbourhood` VARCHAR(191) NULL,
+    ADD COLUMN `customerPhone` VARCHAR(191) NULL,
+    ADD COLUMN `customerState` VARCHAR(191) NULL,
+    ADD COLUMN `product` VARCHAR(191) NULL,
+    ADD COLUMN `src` VARCHAR(191) NULL,
+    ADD COLUMN `utm_campaign` VARCHAR(191) NULL,
+    ADD COLUMN `utm_content` VARCHAR(191) NULL,
+    ADD COLUMN `utm_source` VARCHAR(191) NULL,
+    ADD COLUMN `utm_term` VARCHAR(191) NULL;
